@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Browse with TokenPath",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Chat about a page, PDF, or video, then trace any part of an answer back to its exact source text.",
   "icons": {
     "16": "icons/icon16.png",
