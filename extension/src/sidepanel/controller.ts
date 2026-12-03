@@ -554,7 +554,7 @@ export class PanelController {
         this.setConnected(false);
         this.update({
           authError:
-            "The TokenPath key was rejected. Copy a fresh tpk_… key from platform.tokenpath.ai.",
+            "TokenPath didn't accept that connection. Sign in again.",
         });
       } else {
         this.setConnected(false);
@@ -567,6 +567,33 @@ export class PanelController {
     } finally {
       if (authEpoch === this.authEpoch) this.update({ authBusy: false });
     }
+  };
+
+  signIn = async () => {
+    if (this.snapshot.authBusy) return false;
+    const authEpoch = ++this.authEpoch;
+    this.update({ authBusy: true, authError: null });
+    let token: string;
+    try {
+      token = await TokenPath.signIn();
+    } catch (error) {
+      if (authEpoch !== this.authEpoch) return false;
+      const cancelled =
+        error instanceof TokenPath.Error && error.code === "sign_in_cancelled";
+      this.update({
+        authBusy: false,
+        authError: cancelled
+          ? null
+          : error instanceof Error
+            ? error.message
+            : "Couldn't sign in to TokenPath.",
+      });
+      return false;
+    }
+    if (authEpoch !== this.authEpoch) return false;
+    // The token is stored and verified through the same path as a pasted key.
+    this.update({ authBusy: false });
+    return this.connect(token);
   };
 
   disconnect = async () => {
@@ -1537,7 +1564,7 @@ export class PanelController {
           this.setConnected(false);
           this.update({
             authError:
-              "Your saved TokenPath key was rejected — paste a new one.",
+              "Your TokenPath connection has expired or was removed. Sign in again.",
           });
         }
       });

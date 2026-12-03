@@ -52,12 +52,13 @@ YOUR DATA
 Nothing is captured until you invoke the extension, so there is no background
 collection of your browsing. Conversations are saved locally on your own
 machine. Clear chat removes the current page's conversation; Disconnect removes
-your saved key and every saved chat at once.
+your saved connection and every saved chat at once.
 
 WHAT YOU NEED
 
-A free TokenPath account, which comes with tokens to get you started. The
-extension walks you through it the first time you open the panel.
+A free TokenPath account, which comes with tokens to get you started. Click
+Sign in the first time you open the panel; the account is created in the same
+window.
 
 FOR DEVELOPERS
 
@@ -72,7 +73,13 @@ uses is available for your own applications at tokenpath.ai.
 - **activeTab**: Accesses the clicked tab when the user invokes TokenPath.
 - **scripting**: Restores capture support on an already-open page when needed,
   and probes whether the tab is Chrome's native PDF viewer.
-- **storage**: Stores the TokenPath API key and UI preferences locally.
+- **storage**: Stores the TokenPath connection token (or a pasted API key) and
+  UI preferences locally.
+- **identity**: Opens the TokenPath sign-in page in Chrome's sign-in window
+  (`chrome.identity.launchWebAuthFlow`) when the user clicks **Sign in with
+  TokenPath**, and receives the connection token back on the extension's own
+  `chromiumapp.org` callback. It does not read the Chrome profile's Google
+  account or email.
 - **All website content scripts (`<all_urls>` content script)**: Captures a live
   user selection before a dynamic page replaces it, and later resolves and
   highlights the attributed source span. On a YouTube watch page the user
@@ -104,8 +111,8 @@ behavior. Confirm and disclose:
   captured document like any other capture;
 - the current website origin or URL data sent with a request;
 - user questions and generated answers;
-- the TokenPath API key stored in `chrome.storage.local` and sent only as
-  authentication to TokenPath;
+- the TokenPath connection token (or pasted API key) stored in
+  `chrome.storage.local` and sent only as authentication to TokenPath;
 - locally stored page chats: captured page, PDF, or transcript text plus the conversation are
   kept in IndexedDB on the user's machine, capped at roughly 50 pages and 30
   days, and are user-clearable per page (**Clear chat**) or in full
@@ -121,22 +128,23 @@ short version below and keep the full walkthrough here for support replies if a
 reviewer asks for more. A TokenPath key is about 66 characters, which the short
 version budgets for.
 
-**Dashboard field (465 characters with a real key):**
+**Dashboard field (480 characters with a real key):**
 
 ```text
 Test key: <PASTE_REVIEWER_KEY>
 
-Click the TokenPath toolbar icon on any article, then paste the key when prompted. A 3-bullet summary streams. Click an underlined phrase: its source highlights in the page and scrolls into view. Same in a searchable PDF; on a captioned YouTube video the player seeks to that moment. Right-click a selection for our one menu item, which captures only and generates nothing until you ask.
+Click the TokenPath toolbar icon on any article, then paste the key under "Or paste an API key". A 3-bullet summary streams. Click an underlined phrase: its source highlights in the page and scrolls into view. Same in a searchable PDF; on a captioned YouTube video the player seeks to that moment. Right-click a selection for our one menu item, which captures only and generates nothing until you ask.
 ```
 
 **Full walkthrough (reference, not pasted):** ask the reviewer to:
 
 1. Open a normal article and click the TokenPath toolbar icon. The side panel
-   opens, shows the captured page, and asks to be connected in two steps —
-   create a free account, then create an API key. The supplied reviewer key
-   makes both unnecessary; the steps are there for ordinary first-time users.
-2. Paste the supplied TokenPath API key into the field under step 2 and
-   connect. TokenPath then streams the summary that toolbar click asked for.
+   opens, shows the captured page, and asks to be connected. Ordinary users
+   click **Sign in with TokenPath**, which opens a sign-in window that closes
+   itself once the browser is connected. The supplied reviewer key skips
+   account creation.
+2. Paste the supplied TokenPath API key into the **Or paste an API key** field
+   and connect. TokenPath then streams the summary that toolbar click asked for.
    (Nothing is generated while the panel is disconnected, and a page with a
    saved chat reopens that chat instead of summarizing again.)
 3. Type any question about the page in the composer. It streams a second

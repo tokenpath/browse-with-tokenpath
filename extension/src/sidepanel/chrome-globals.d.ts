@@ -112,6 +112,8 @@ interface TokenPathApi {
   getAuth(): Promise<{ key: string | null; baseUrl: string }>;
   setKey(key: string): Promise<void>;
   clearKey(): Promise<void>;
+  /** Opens the platform sign-in window; resolves to a tpe_ extension token. */
+  signIn(): Promise<string>;
   fetchCredits(): Promise<number>;
   /** A 404 resolves to a "none" plan rather than rejecting. */
   fetchSubscription(): Promise<TokenPathSubscription>;

@@ -13,6 +13,7 @@
     "contextMenus",
     "sidePanel",
     "activeTab",
+    "identity",
     "scripting",
     "storage"
   ],
