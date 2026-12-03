@@ -19,14 +19,15 @@ const TOKENPATH_MAX_DOCUMENT_CHARS = 400_000;
 const TOKENPATH_CLIENT_HEADER = "X-TokenPath-Client";
 const TOKENPATH_CLIENT_ID = "browse-extension";
 const TOKENPATH_SUBSCRIPTION_STATUSES = ["none", "active", "canceling"];
-// The shipped plan, used when a response omits either fixed field and when the
-// subscription endpoint is not deployed yet.
-const TOKENPATH_SUBSCRIPTION_GRANT_TOKENS = 10_000_000;
-const TOKENPATH_SUBSCRIPTION_PRICE_USD_CENTS = 700;
-// The starter grant the platform applies once, when an account is created.
-// First-run copy has to name it before there is an account to read it from,
-// so the number is mirrored here rather than fetched.
-const TOKENPATH_SIGNUP_GRANT_TOKENS = 10_000_000;
+// The shipped Pro plan ($10/month for 2,000 requests of 10k tokens), used when
+// a response omits either fixed field and when the subscription endpoint is
+// not deployed yet.
+const TOKENPATH_SUBSCRIPTION_GRANT_TOKENS = 20_000_000;
+const TOKENPATH_SUBSCRIPTION_PRICE_USD_CENTS = 1_000;
+// The free allowance every account gets each month (100 requests). First-run
+// copy has to name it before there is an account to read it from, so the
+// number is mirrored here rather than fetched.
+const TOKENPATH_FREE_MONTHLY_TOKENS = 1_000_000;
 // Every request carries the API key and the complete captured page text, so
 // the destination is not a free-form preference. Only these exact origins may
 // ever receive them; anything else falls back to production.
@@ -55,8 +56,8 @@ const TokenPath = {
   // The shipped plan, for copy written before any subscription has been read.
   SUBSCRIPTION_GRANT_TOKENS: TOKENPATH_SUBSCRIPTION_GRANT_TOKENS,
   SUBSCRIPTION_PRICE_USD_CENTS: TOKENPATH_SUBSCRIPTION_PRICE_USD_CENTS,
-  // What a brand-new account starts with, for the first-run screen.
-  SIGNUP_GRANT_TOKENS: TOKENPATH_SIGNUP_GRANT_TOKENS,
+  // The free monthly allowance, for the first-run screen.
+  FREE_MONTHLY_TOKENS: TOKENPATH_FREE_MONTHLY_TOKENS,
 
   async getAuth() {
     const stored = await chrome.storage.local.get([

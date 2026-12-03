@@ -23,7 +23,7 @@ export function AuthPanel({
   const [tokenPathKey, setTokenPathKey] = useState("");
   // Nobody is connected while this is on screen, so the subscription has never
   // been read; planTerms falls back to the shipped price for exactly that.
-  const { price } = planTerms(snapshot.subscription);
+  const { price, grant } = planTerms(snapshot.subscription);
 
   return (
     <section
@@ -41,8 +41,9 @@ export function AuthPanel({
             className="mt-0.5 text-xs leading-5 text-muted-foreground"
             id="auth-signup-note"
           >
-            Sign in or create a free account. New accounts get{" "}
-            {TokenPath.SIGNUP_GRANT_TOKENS.toLocaleString("en-US")} free tokens.
+            Sign in or create a free account. Every account gets{" "}
+            {TokenPath.FREE_MONTHLY_TOKENS.toLocaleString("en-US")} free tokens
+            a month.
           </p>
         </div>
       </div>
@@ -118,7 +119,7 @@ export function AuthPanel({
 
       <div className="mt-3 text-[0.7rem] leading-4 text-muted-foreground">
         <div id="auth-plan-note">
-          When those run out, {price}/month keeps this extension refilled.
+          Need more? Pro is {price}/month for {grant} tokens a month.
         </div>
         <div className="mt-1">
           TokenPath receives the website origin, captured page or PDF text, your

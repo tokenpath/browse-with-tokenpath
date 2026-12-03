@@ -61,7 +61,7 @@ export function PanelHeader({
   // the badge is the credit balance, exactly as before.
   const badgeText = snapshot.allowanceText ?? snapshot.creditsText;
   const badgeTitle = snapshot.allowanceText
-    ? "Browse subscription allowance left this month" +
+    ? "Pro allowance left this month" +
       (snapshot.creditsText ? `\nThen ${snapshot.creditsText} in credits` : "")
     : "TokenPath tokens remaining";
 

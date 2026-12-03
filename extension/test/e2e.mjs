@@ -1210,8 +1210,8 @@ function recordDeterministic(good) {
       disconnectPending &&
       disconnectSettled &&
       firstRunGuidance.signIn === "Sign in with TokenPath" &&
-      firstRunGuidance.signupNote?.includes("10,000,000 free tokens") &&
-      firstRunGuidance.plan === "When those run out, $7/month keeps this extension refilled." &&
+      firstRunGuidance.signupNote?.includes("1,000,000 free tokens a month") &&
+      firstRunGuidance.plan === "Need more? Pro is $10/month for 20M tokens a month." &&
       firstRunGuidance.keyFieldLabel === "Or paste an API key" &&
       firstRunGuidance.disclosure?.includes(
         "TokenPath receives the website origin, captured page or PDF text, " +
@@ -7777,7 +7777,7 @@ if (deterministicFail > 0) process.exitCode = 1;
     followUpCheck(
       "an account with no subscription sees the plan offered and its credits",
       planState.plan ===
-        "$7/month gives this extension 10M tokens a month, then credits." &&
+        "Pro is $10/month for 20M tokens a month, then credits." &&
         planState.link === "Manage at platform.tokenpath.ai" &&
         planState.href === "https://platform.tokenpath.ai" &&
         planState.badge === "402k tokens" &&
@@ -8184,7 +8184,7 @@ if (deterministicFail > 0) process.exitCode = 1;
         badge.text === "1k tokens" &&
           badge.title === "TokenPath tokens remaining" &&
           row.value ===
-            "$7/month gives this extension 10M tokens a month, then credits." &&
+            "Pro is $10/month for 20M tokens a month, then credits." &&
           row.link === "Manage at platform.tokenpath.ai" &&
           row.href === "https://platform.tokenpath.ai" &&
           row.target === "_blank" &&
@@ -8203,7 +8203,7 @@ if (deterministicFail > 0) process.exitCode = 1;
           "Your TokenPath account has insufficient credits for this request."
         ) &&
           failure.text.includes(
-            "Subscribe for $7/month — 10M tokens monthly — or top up credits."
+            "Upgrade to Pro ($10/month for 20M tokens) or top up credits."
           ) &&
           failure.label === "Manage at platform.tokenpath.ai →" &&
           failure.href === "https://platform.tokenpath.ai",
@@ -8221,8 +8221,8 @@ if (deterministicFail > 0) process.exitCode = 1;
           status: "active",
           renews_at: RENEWAL,
           allowance_tokens: 9_200_000,
-          grant_tokens: 10_000_000,
-          price_usd_cents: 700,
+          grant_tokens: 20_000_000,
+          price_usd_cents: 1_000,
         },
         url: "https://plan.example/active",
       });
@@ -8232,8 +8232,8 @@ if (deterministicFail > 0) process.exitCode = 1;
         "a subscription puts the allowance in the badge and credits behind it",
         badge.text === "9.2M this month" &&
           badge.title ===
-            "Browse subscription allowance left this month\nThen 1k tokens in credits" &&
-          row.value === `Browse subscription · renews ${row.date}` &&
+            "Pro allowance left this month\nThen 1k tokens in credits" &&
+          row.value === `Pro · renews ${row.date}` &&
           !row.overflows,
         { badge, row }
       );
@@ -8247,7 +8247,7 @@ if (deterministicFail > 0) process.exitCode = 1;
         failure.text.includes(
           "Your TokenPath account has insufficient credits for this request."
         ) &&
-          !failure.text.includes("Subscribe for") &&
+          !failure.text.includes("Upgrade to Pro") &&
           !failure.text.includes("allowance is used up") &&
           failure.label === "Top up at platform.tokenpath.ai →",
         failure
@@ -8264,8 +8264,8 @@ if (deterministicFail > 0) process.exitCode = 1;
           status: "active",
           renews_at: RENEWAL,
           allowance_tokens: 0,
-          grant_tokens: 10_000_000,
-          price_usd_cents: 700,
+          grant_tokens: 20_000_000,
+          price_usd_cents: 1_000,
         },
         url: "https://plan.example/exhausted",
       });
@@ -8306,7 +8306,7 @@ if (deterministicFail > 0) process.exitCode = 1;
       planCheck(
         "a cancelling subscription still spends, and says when it ends",
         badge.text === "5M this month" &&
-          row.value === `Browse subscription · ends ${row.date}`,
+          row.value === `Pro · ends ${row.date}`,
         { badge, row }
       );
       await page.close();

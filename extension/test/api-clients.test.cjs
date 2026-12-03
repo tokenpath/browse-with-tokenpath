@@ -221,8 +221,8 @@ test("TokenPath identifies the extension on every request it makes", async () =>
         status: "active",
         renews_at: "2026-09-01T00:00:00Z",
         allowance_tokens: 9_200_000,
-        grant_tokens: 10_000_000,
-        price_usd_cents: 700,
+        grant_tokens: 20_000_000,
+        price_usd_cents: 1_000,
       });
     }
     if (String(url).endsWith("/v1/generate")) {
@@ -677,16 +677,16 @@ test("TokenPath reads a subscription, and a missing endpoint means none", async 
       status: "active",
       renews_at: "2026-09-01T00:00:00Z",
       allowance_tokens: 9_200_000,
-      grant_tokens: 10_000_000,
-      price_usd_cents: 700,
+      grant_tokens: 20_000_000,
+      price_usd_cents: 1_000,
     })
   );
   assert.deepEqual(plain(await active.fetchSubscription()), {
     status: "active",
     renewsAt: "2026-09-01T00:00:00Z",
     allowanceTokens: 9_200_000,
-    grantTokens: 10_000_000,
-    priceUsdCents: 700,
+    grantTokens: 20_000_000,
+    priceUsdCents: 1_000,
   });
 
   const canceling = tokenPathWith(async () =>
@@ -702,8 +702,8 @@ test("TokenPath reads a subscription, and a missing endpoint means none", async 
     allowanceTokens: 0,
     // A response that omits the two fixed plan fields still describes the
     // shipped plan rather than a broken one.
-    grantTokens: 10_000_000,
-    priceUsdCents: 700,
+    grantTokens: 20_000_000,
+    priceUsdCents: 1_000,
   });
 
   const none = tokenPathWith(async () =>
@@ -711,8 +711,8 @@ test("TokenPath reads a subscription, and a missing endpoint means none", async 
       status: "none",
       renews_at: null,
       allowance_tokens: 0,
-      grant_tokens: 10_000_000,
-      price_usd_cents: 700,
+      grant_tokens: 20_000_000,
+      price_usd_cents: 1_000,
     })
   );
   assert.equal((await none.fetchSubscription()).status, "none");
@@ -729,8 +729,8 @@ test("TokenPath reads a subscription, and a missing endpoint means none", async 
     status: "none",
     renewsAt: null,
     allowanceTokens: 0,
-    grantTokens: 10_000_000,
-    priceUsdCents: 700,
+    grantTokens: 20_000_000,
+    priceUsdCents: 1_000,
   });
 
   // Tolerance stops at 404: a rejected key or a broken service still has to
