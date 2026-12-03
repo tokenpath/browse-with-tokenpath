@@ -76,6 +76,7 @@ export function App({
   );
   const highlights = useAnswerHighlights();
   const keyInputRef = useRef<HTMLInputElement>(null);
+  const signInButtonRef = useRef<HTMLButtonElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const savedCasesButtonRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -174,7 +175,7 @@ export function App({
   // thing is clutter, so the chip wins and the starter stands down.
   const chipsIncludeSummarize = chips.some((chip) => chip.kind === "summarize");
 
-  // Auth resolves asynchronously. Focusing the key field before then would
+  // Auth resolves asynchronously. Focusing the sign-in button before then would
   // steal focus from every already-connected user, so wait for the answer.
   useEffect(() => {
     if (!initialized) return;
@@ -193,7 +194,7 @@ export function App({
     if (!authResolved || placedInitialFocus.current) return;
     placedInitialFocus.current = true;
     if (snapshot.connected) textareaRef.current?.focus();
-    else keyInputRef.current?.focus();
+    else signInButtonRef.current?.focus();
   }, [authResolved, snapshot.connected]);
 
   // A capture landing without a generated turn (the "Ask a question" action)
@@ -300,6 +301,7 @@ export function App({
       <AuthPanel
         controller={controller}
         keyInputRef={keyInputRef}
+        signInButtonRef={signInButtonRef}
         snapshot={snapshot}
       />
 

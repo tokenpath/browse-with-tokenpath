@@ -1068,12 +1068,10 @@ function recordDeterministic(good) {
           : null;
       };
       return {
-        steps: Array.from(
-          document.querySelectorAll("#auth ol > li"),
-          (item) => item.textContent
-        ),
-        signup: link("auth-signup-link"),
-        keys: link("auth-keys-link"),
+        signIn: document.getElementById("auth-sign-in")?.textContent,
+        signInFocused:
+          document.activeElement === document.getElementById("auth-sign-in"),
+        signupNote: document.getElementById("auth-signup-note")?.textContent,
         plan: document.getElementById("auth-plan-note")?.textContent,
         keyFieldLabel: document.querySelector('label[for="tokenpath-key"]')
           ?.textContent,
@@ -1211,23 +1209,10 @@ function recordDeterministic(good) {
       panelResult.ctaDoesNotOverlapDisconnect &&
       disconnectPending &&
       disconnectSettled &&
-      firstRunGuidance.steps.length === 2 &&
-      firstRunGuidance.steps[0]?.includes("Create a free TokenPath account") &&
-      firstRunGuidance.steps[0]?.includes("10,000,000 free tokens") &&
-      firstRunGuidance.steps[1]?.includes(
-        "Create an API key and paste it here"
-      ) &&
-      firstRunGuidance.signup?.href === "https://platform.tokenpath.ai/" &&
-      firstRunGuidance.signup?.target === "_blank" &&
-      firstRunGuidance.signup?.rel.includes("noopener") &&
-      firstRunGuidance.signup?.rel.includes("noreferrer") &&
-      firstRunGuidance.keys?.href ===
-        "https://platform.tokenpath.ai/api-keys" &&
-      firstRunGuidance.keys?.target === "_blank" &&
-      firstRunGuidance.keys?.rel.includes("noopener") &&
-      firstRunGuidance.keys?.rel.includes("noreferrer") &&
+      firstRunGuidance.signIn === "Sign in with TokenPath" &&
+      firstRunGuidance.signupNote?.includes("10,000,000 free tokens") &&
       firstRunGuidance.plan === "When those run out, $7/month keeps this extension refilled." &&
-      firstRunGuidance.keyFieldLabel === "TokenPath API key" &&
+      firstRunGuidance.keyFieldLabel === "Or paste an API key" &&
       firstRunGuidance.disclosure?.includes(
         "TokenPath receives the website origin, captured page or PDF text, " +
           "your questions, and generated answers."
@@ -1307,7 +1292,7 @@ function recordDeterministic(good) {
         `sourceCard=${collapsedSourceState.cardHeight.toFixed(0)}px/${expandedSourceState.contextVisible}/${replacementSourceCollapsed}/${sourceErrorState.visible}, ` +
         `brand=${panelResult.hasTokenPathWordmark}/${panelResult.hasTokenRail}, ` +
         `cta=${panelResult.cta?.text}/${panelResult.ctaDoesNotOverlapDisconnect}, ` +
-        `firstRun=${firstRunGuidance.steps.length}/${firstRunGuidance.keys?.href}, ` +
+        `firstRun=${firstRunGuidance.signIn}/${firstRunGuidance.signInFocused}, ` +
         `clickGuide=${panelResult.clickGuide}, click=${clickedSent?.[1]?.start}, ` +
         `boundaries=${boundaryCases.map((item) => `${item.question}:${item.good}`).join(",")}`
     );

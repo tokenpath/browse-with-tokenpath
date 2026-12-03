@@ -77,6 +77,41 @@ const TokenPath = {
     await chrome.storage.local.remove("tokenpathKey");
   },
 
+  // One-click sign-in. Opens the platform's /extension/connect page in
+  // Chrome's auth window; Clerk handles sign-in or sign-up there, the page
+  // mints a per-browser tpe_ token, and redirects to this extension's
+  // chromiumapp.org callback with the token in the URL fragment. Chrome hands
+  // that URL back here and closes the window. Resolves to the raw token; the
+  // caller stores and validates it exactly like a pasted key.
+  async signIn() {
+    if (!chrome.identity?.launchWebAuthFlow) {
+      throw new TokenPathError(
+        0,
+        "sign_in_unavailable",
+        "This browser can't open the TokenPath sign-in window. Paste an API key instead."
+      );
+    }
+    const { baseUrl } = await this.getAuth();
+    const state = randomHandoffState();
+    const url = buildSignInUrl(
+      platformUrlFor(baseUrl),
+      chrome.identity.getRedirectURL(),
+      state
+    );
+    let callbackUrl;
+    try {
+      callbackUrl = await chrome.identity.launchWebAuthFlow({
+        url,
+        interactive: true,
+      });
+    } catch {
+      // Chrome rejects when the window is closed before the handoff, which is
+      // a choice, not a failure worth an error message.
+      throw new TokenPathError(0, "sign_in_cancelled", "Sign-in was closed.");
+    }
+    return parseSignInCallback(callbackUrl, state);
+  },
+
   // GET /v1/me/credits — also serves as key validation on connect.
   async fetchCredits() {
     const body = await this._request("GET", "/v1/me/credits");
@@ -478,6 +513,49 @@ function normalizeBaseUrl(value) {
   if (parsed.pathname !== "/" && parsed.pathname !== "") return null;
   const origin = `${parsed.protocol}//${parsed.host}`;
   return TOKENPATH_ALLOWED_BASE_URLS.includes(origin) ? origin : null;
+}
+
+// Where sign-in happens for each API origin. The connect page mints the token
+// against the API its own deployment is configured for, so a non-production
+// API pairs with a locally running platform (apps/platform, `npm run dev`).
+function platformUrlFor(baseUrl) {
+  return baseUrl === TOKENPATH_DEFAULT_BASE_URL
+    ? TOKENPATH_PLATFORM_URL
+    : "http://localhost:3000";
+}
+
+function buildSignInUrl(platformUrl, redirectUri, state) {
+  const url = new URL("/extension/connect", platformUrl);
+  url.searchParams.set("redirect_uri", redirectUri);
+  url.searchParams.set("state", state);
+  return url.toString();
+}
+
+function randomHandoffState() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// The connect page puts `token` and the echoed `state` in the fragment. A
+// state that does not match ours means this callback answers some other
+// sign-in attempt, so its token is not used.
+function parseSignInCallback(callbackUrl, expectedState) {
+  let fragment;
+  try {
+    fragment = new URLSearchParams(new URL(callbackUrl).hash.slice(1));
+  } catch {
+    fragment = new URLSearchParams();
+  }
+  const token = fragment.get("token");
+  if (fragment.get("state") !== expectedState || !token || !token.startsWith("tpe_")) {
+    throw new TokenPathError(
+      0,
+      "sign_in_failed",
+      "Sign-in didn't finish. Try again."
+    );
+  }
+  return token;
 }
 
 function allowedBaseUrl(value) {

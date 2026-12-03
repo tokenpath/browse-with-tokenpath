@@ -40,6 +40,7 @@ function loadClassicClient(
     setTimeout: contextSetTimeout = setTimeout,
     clearTimeout: contextClearTimeout = clearTimeout,
     warnings = [],
+    identity,
   }
 ) {
   const context = vm.createContext({
@@ -51,7 +52,9 @@ function loadClassicClient(
     TextEncoder,
     TokenPathPanelLogic: Logic,
     URL,
-    chrome: { storage: chromeStorage(storage) },
+    URLSearchParams,
+    chrome: { storage: chromeStorage(storage), identity },
+    crypto: globalThis.crypto,
     clearTimeout: contextClearTimeout,
     console: {
       warn(...args) {
@@ -834,6 +837,75 @@ test("TokenPath timeout remains active while JSON is read", async () => {
   await bodyStarted;
   await expectClientError(pending, "timeout", 0);
 });
+function signInClient(launchWebAuthFlow, storage = {}) {
+  return loadClassicClient("tokenpath.js", "TokenPath", {
+    fetch: async () => {
+      throw new Error("sign-in must not call the API");
+    },
+    storage,
+    identity: {
+      getRedirectURL: () => "https://abcdefghijklmnop.chromiumapp.org/",
+      launchWebAuthFlow,
+    },
+  });
+}
+
+test("TokenPath signIn opens the platform connect page and returns the token", async () => {
+  let opened;
+  const client = signInClient(async (details) => {
+    opened = details;
+    const state = new URL(details.url).searchParams.get("state");
+    return `https://abcdefghijklmnop.chromiumapp.org/#token=tpe_live_ab12_secret&state=${state}`;
+  });
+  const token = await client.signIn();
+  assert.equal(token, "tpe_live_ab12_secret");
+  assert.equal(opened.interactive, true);
+  const url = new URL(opened.url);
+  assert.equal(url.origin + url.pathname, "https://platform.tokenpath.ai/extension/connect");
+  assert.equal(
+    url.searchParams.get("redirect_uri"),
+    "https://abcdefghijklmnop.chromiumapp.org/"
+  );
+  assert.match(url.searchParams.get("state"), /^[0-9a-f]{32}$/);
+});
+
+test("TokenPath signIn pairs a non-production API with the local platform", async () => {
+  let opened;
+  const client = signInClient(
+    async (details) => {
+      opened = details;
+      const state = new URL(details.url).searchParams.get("state");
+      return `https://abcdefghijklmnop.chromiumapp.org/#token=tpe_x&state=${state}`;
+    },
+    { tokenpathBaseUrl: "https://api-staging.tokenpath.ai" }
+  );
+  await client.signIn();
+  assert.equal(new URL(opened.url).origin, "http://localhost:3000");
+});
+
+test("TokenPath signIn refuses a callback answering another attempt", async () => {
+  const client = signInClient(
+    async () =>
+      "https://abcdefghijklmnop.chromiumapp.org/#token=tpe_live_x&state=someone-else"
+  );
+  await assert.rejects(client.signIn(), (error) => error.code === "sign_in_failed");
+});
+
+test("TokenPath signIn refuses a callback without an extension token", async () => {
+  const client = signInClient(async (details) => {
+    const state = new URL(details.url).searchParams.get("state");
+    return `https://abcdefghijklmnop.chromiumapp.org/#token=tpk_live_x&state=${state}`;
+  });
+  await assert.rejects(client.signIn(), (error) => error.code === "sign_in_failed");
+});
+
+test("TokenPath signIn reports a closed window as a cancellation", async () => {
+  const client = signInClient(async () => {
+    throw new Error("The user did not approve access.");
+  });
+  await assert.rejects(client.signIn(), (error) => error.code === "sign_in_cancelled");
+});
+
 
 (async () => {
   let failures = 0;
@@ -856,3 +928,4 @@ test("TokenPath timeout remains active while JSON is read", async () => {
   if (!process.exitCode) process.exitCode = 1;
   console.error(error);
 });
+

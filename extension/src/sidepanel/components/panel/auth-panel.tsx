@@ -1,5 +1,5 @@
 import { KeyRoundIcon } from "lucide-react";
-import { useState, type ReactNode, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -9,34 +9,14 @@ import {
   type PanelSnapshot,
 } from "@/controller";
 
-function Step({
-  children,
-  number,
-  title,
-}: {
-  children: ReactNode;
-  number: number;
-  title: string;
-}) {
-  return (
-    <li className="grid grid-cols-[1.15rem_minmax(0,1fr)] gap-x-2">
-      <span aria-hidden="true" className="auth-step-number">
-        {number}
-      </span>
-      <div className="min-w-0">
-        <div className="text-xs font-medium leading-[1.15rem]">{title}</div>
-        {children}
-      </div>
-    </li>
-  );
-}
-
 export function AuthPanel({
   controller,
+  signInButtonRef,
   keyInputRef,
   snapshot,
 }: {
   controller: PanelController;
+  signInButtonRef: RefObject<HTMLButtonElement | null>;
   keyInputRef: RefObject<HTMLInputElement | null>;
   snapshot: PanelSnapshot;
 }) {
@@ -57,83 +37,30 @@ export function AuthPanel({
         </div>
         <div className="min-w-0">
           <div className="text-sm font-semibold">Connect TokenPath</div>
-          <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-            One key generates the answer and maps it back to the source.
+          <p
+            className="mt-0.5 text-xs leading-5 text-muted-foreground"
+            id="auth-signup-note"
+          >
+            Sign in or create a free account. New accounts get{" "}
+            {TokenPath.SIGNUP_GRANT_TOKENS.toLocaleString("en-US")} free tokens.
           </p>
         </div>
       </div>
 
-      <ol className="grid gap-3">
-        <Step number={1} title="Create a free TokenPath account">
-          <p className="mt-0.5 text-[0.7rem] leading-4 text-muted-foreground">
-            New accounts get{" "}
-            {TokenPath.SIGNUP_GRANT_TOKENS.toLocaleString("en-US")} free tokens.
-          </p>
-          <a
-            className="brand-link mt-1 inline-block text-[0.7rem] font-medium"
-            href={TokenPath.PLATFORM_URL}
-            id="auth-signup-link"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Create a free account ↗
-          </a>
-        </Step>
-
-        <Step number={2} title="Create an API key and paste it here">
-          <a
-            className="brand-link mt-1 inline-block text-[0.7rem] font-medium"
-            href={TokenPath.API_KEYS_URL}
-            id="auth-keys-link"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Open your API keys ↗
-          </a>
-          <form
-            className="mt-1.5 grid gap-2"
-            id="auth-form"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const connected = await controller.connect(tokenPathKey);
-              if (connected) setTokenPathKey("");
-            }}
-          >
-            {/*
-              The step heading already says what the field is for, so the label
-              would only repeat it on screen; it stays for the accessible name.
-            */}
-            <label className="sr-only" htmlFor="tokenpath-key">
-              TokenPath API key
-            </label>
-            <Input
-              aria-label="TokenPath API key"
-              autoComplete="off"
-              className="min-w-0 font-mono text-xs"
-              disabled={snapshot.authBusy}
-              id="tokenpath-key"
-              onChange={(event) => setTokenPathKey(event.currentTarget.value)}
-              placeholder={
-                snapshot.connected ? "Saved — leave blank to keep" : "tpk_live_…"
-              }
-              ref={keyInputRef}
-              spellCheck={false}
-              type="password"
-              value={tokenPathKey}
-            />
-            <Button
-              disabled={
-                snapshot.authBusy || (!snapshot.connected && !tokenPathKey.trim())
-              }
-              id="auth-connect"
-              size="sm"
-              type="submit"
-            >
-              {snapshot.authBusy ? <Spinner /> : "Connect"}
-            </Button>
-          </form>
-        </Step>
-      </ol>
+      {/*
+        Opens the platform sign-in in Chrome's auth window; it closes by itself
+        once the browser is connected. No key is shown, copied, or pasted.
+      */}
+      <Button
+        className="w-full"
+        disabled={snapshot.authBusy}
+        id="auth-sign-in"
+        onClick={() => void controller.signIn()}
+        ref={signInButtonRef}
+        type="button"
+      >
+        {snapshot.authBusy ? <Spinner /> : "Sign in with TokenPath"}
+      </Button>
 
       {/*
         The announcement lives in the always-mounted live region at the app
@@ -147,6 +74,47 @@ export function AuthPanel({
       >
         {snapshot.authError}
       </div>
+
+      <form
+        className="mt-3 grid gap-1.5 border-t border-border pt-3"
+        id="auth-form"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const connected = await controller.connect(tokenPathKey);
+          if (connected) setTokenPathKey("");
+        }}
+      >
+        <label
+          className="text-[0.7rem] leading-4 text-muted-foreground"
+          htmlFor="tokenpath-key"
+        >
+          Or paste an API key
+        </label>
+        <div className="flex gap-2">
+          <Input
+            aria-label="TokenPath API key"
+            autoComplete="off"
+            className="min-w-0 flex-1 font-mono text-xs"
+            disabled={snapshot.authBusy}
+            id="tokenpath-key"
+            onChange={(event) => setTokenPathKey(event.currentTarget.value)}
+            placeholder="tpk_live_…"
+            ref={keyInputRef}
+            spellCheck={false}
+            type="password"
+            value={tokenPathKey}
+          />
+          <Button
+            disabled={snapshot.authBusy || !tokenPathKey.trim()}
+            id="auth-connect"
+            size="sm"
+            type="submit"
+            variant="outline"
+          >
+            Connect
+          </Button>
+        </div>
+      </form>
 
       <div className="mt-3 text-[0.7rem] leading-4 text-muted-foreground">
         <div id="auth-plan-note">
