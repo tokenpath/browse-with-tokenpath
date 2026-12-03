@@ -14,14 +14,14 @@ function planLine(snapshot: PanelSnapshot) {
   const subscription = snapshot.subscription;
   if (isSubscribed(subscription)) {
     const date = planDate(subscription.renewsAt);
-    if (!date) return "Browse subscription";
+    if (!date) return "Pro";
     // A canceling subscription still has this month; that date is its end.
     return subscription.status === "canceling"
-      ? `Browse subscription · ends ${date}`
-      : `Browse subscription · renews ${date}`;
+      ? `Pro · ends ${date}`
+      : `Pro · renews ${date}`;
   }
   const { price, grant } = planTerms(subscription);
-  return `${price}/month gives this extension ${grant} tokens a month, then credits.`;
+  return `Pro is ${price}/month for ${grant} tokens a month, then credits.`;
 }
 
 function SettingSwitch({

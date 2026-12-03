@@ -1898,8 +1898,8 @@ export class PanelController {
           role: "assistant",
           text:
             "Your TokenPath account has insufficient credits for this " +
-            `request. Subscribe for ${price}/month — ${grant} tokens ` +
-            "monthly — or top up credits. ",
+            `request. Upgrade to Pro (${price}/month for ${grant} tokens) ` +
+            "or top up credits. ",
           link: {
             label: "Manage at platform.tokenpath.ai →",
             href: TokenPath.PLATFORM_URL,
@@ -2450,8 +2450,8 @@ export class PanelController {
         const { price, grant } = planTerms(this.snapshot.subscription);
         return (
           "TokenPath credits are insufficient, so this answer has no source " +
-          `map. Subscribe for ${price}/month — ${grant} tokens monthly — or ` +
-          "top up credits at platform.tokenpath.ai."
+          `map. Upgrade to Pro (${price}/month for ${grant} tokens) or top ` +
+          "up credits at platform.tokenpath.ai."
         );
       }
       if (funds.state === "allowance-exhausted") {

@@ -46,11 +46,13 @@ click does.
    in the same chat. To chat about one passage instead, select it first,
    right-click, and choose **Chat with TokenPath**.
 
-On first use the panel walks through the two steps that produce a key: create a
-free account at [platform.tokenpath.ai](https://platform.tokenpath.ai), which
-starts with 10,000,000 tokens, then issue a key on
-[the API keys page](https://platform.tokenpath.ai/api-keys) and paste it in. The
-same key covers streaming generation and attribution; no separate
+On first use the panel offers **Sign in with TokenPath**: Chrome opens
+[platform.tokenpath.ai](https://platform.tokenpath.ai)'s sign-in window, where
+an account can also be created (every account gets 1,000,000 free tokens a
+month), and the window closes once a per-browser token is handed back. Pasting
+an API key from [the API keys page](https://platform.tokenpath.ai/api-keys)
+remains as a fallback. The
+same credential covers streaming generation and attribution; no separate
 model-provider key is needed.
 
 ## Build the Chrome Web Store package
@@ -221,7 +223,7 @@ arrow or Escape returns. It holds five preferences, stored locally, and a
   mapping.
 
 The **Plan** row says which one is in force: a subscription and the date it
-renews (or ends, once it is cancelled), or the $7/month plan on offer. Either
+renews (or ends, once it is cancelled), or the $10/month Pro plan on offer. Either
 way it links to platform.tokenpath.ai, which is where a subscription is started,
 changed, or cancelled.
 
@@ -323,7 +325,7 @@ The panel follows the operating-system theme by default; its header control
 switches among system, light, and dark, and the preference stays local. Rejected
 keys, rate limits, and running out of tokens (`402`) are reported in the chat.
 What that last one says depends on the account: with no subscription it offers
-the $7/month plan beside the top-up, when a subscription's allowance and the
+the $10/month Pro plan beside the top-up, when a subscription's allowance and the
 credits behind it are both empty it says the monthly allowance is used up and
 when it renews, and otherwise it stays the plain insufficient-credits note.
 All three link to platform.tokenpath.ai. The header badge shows what the next question will
